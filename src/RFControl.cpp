@@ -39,11 +39,15 @@ bool beginRa02() {
   }
 
   // These settings must exactly match on sender and receiver.
+  LoRa.setGain(0);
+
   LoRa.setSyncWord(LORA_SYNC_WORD);
-  LoRa.setSpreadingFactor(7);
-  LoRa.setSignalBandwidth(125000);
-  LoRa.setCodingRate4(5);
+  LoRa.setSpreadingFactor(12);
+  LoRa.setSignalBandwidth(62500);
+  LoRa.setCodingRate4(8);
+  LoRa.setPreambleLength(12);
   LoRa.enableCrc();
+  // LoRa.setGain(0);
 
   Serial.println("RA-02 receiver ready");
   return true;
@@ -170,6 +174,48 @@ void receiveJsonPayload(void *parameter) {
 
       loraJsonBuffer[received] = '\0';
 
+      // =========================================
+      // LoRa signal information
+      // Add this block here
+      // =========================================
+
+      int packetRssi = LoRa.packetRssi();
+      float packetSnr = LoRa.packetSnr();
+      long frequencyError =
+        LoRa.packetFrequencyError();
+
+      Serial.println();
+      Serial.println("======== LoRa Packet ========");
+
+      Serial.print("Reported packet size: ");
+      Serial.print(packetSize);
+      Serial.println(" bytes");
+
+      Serial.print("Bytes received: ");
+      Serial.print(received);
+      Serial.println(" bytes");
+
+      Serial.print("RSSI: ");
+      Serial.print(packetRssi);
+      Serial.println(" dBm");
+
+      Serial.print("SNR: ");
+      Serial.print(packetSnr, 2);
+      Serial.println(" dB");
+
+      Serial.print("Frequency error: ");
+      Serial.print(frequencyError);
+      Serial.println(" Hz");
+
+      Serial.print("Raw packet: ");
+      Serial.println(loraJsonBuffer);
+
+      Serial.println("=============================");
+
+      // =========================================
+      // Existing JSON processing continues here
+      // =========================================
+
       loraDoc.clear();
 
       DeserializationError error = deserializeJson(
@@ -210,37 +256,38 @@ void receiveJsonPayload(void *parameter) {
             mqttDoc["DN"] = dn;
             mqttDoc["Device_Id"] = deviceId;
             mqttDoc["rack_id"] = loraDoc["rack_id"] | 0;
+            if (type !="info"){
+              // ---------- THC ----------
+              if (isTHC) {
+                float etemp = loraDoc["Etemp"] | 0.0;
+                float humidity = loraDoc["Humidity"] | 0.0;
+                float co2 = loraDoc["CO2"] | 0.0;
 
-            // ---------- THC ----------
-            if (isTHC) {
-              float etemp = loraDoc["Etemp"] | 0.0;
-              float humidity = loraDoc["Humidity"] | 0.0;
-              float co2 = loraDoc["CO2"] | 0.0;
-
-              if (etemp == 0 || humidity == 0 || co2 == 0) {
-                Serial.println("Invalid THC data.");
-                validPayload = false;
-              } else {
-                mqttDoc["Etemp"] = etemp;
-                mqttDoc["Humidity"] = humidity;
-                mqttDoc["CO2"] = co2;
+                if (etemp == 0 || humidity == 0 || co2 == 0) {
+                  Serial.println("Invalid THC data.");
+                  validPayload = false;
+                } else {
+                  mqttDoc["Etemp"] = etemp;
+                  mqttDoc["Humidity"] = humidity;
+                  mqttDoc["CO2"] = co2;
+                }
               }
-            }
 
-            // ---------- FWD ----------
-            if (isFWD) {
-              // Payload key is WaterLevel, capital W and L.
-              float waterLevel = loraDoc["WaterLevel"] | 0.0;
+              // ---------- FWD ----------
+              if (isFWD) {
+                // Payload key is WaterLevel, capital W and L.
+                float waterLevel = loraDoc["WaterLevel"] | 0.0;
 
-              if (waterLevel == 0) {
-                Serial.println("Invalid FWD water level.");
-                validPayload = false;
-              } else {
-                mqttDoc["WaterLevel"] = waterLevel;
+                if ((waterLevel == 0 ) ) {
+                  Serial.println("Invalid FWD water level.");
+                  validPayload = false;
+                } else {
+                  mqttDoc["WaterLevel"] = waterLevel;
 
-                if (loraDoc.containsKey("waterLevel_height")) {
-                  mqttDoc["waterLevel_height"] =
-                    loraDoc["waterLevel_height"];
+                  if (loraDoc.containsKey("waterLevel_height")) {
+                    mqttDoc["waterLevel_height"] =
+                      loraDoc["waterLevel_height"];
+                  }
                 }
               }
             }
@@ -263,7 +310,25 @@ void receiveJsonPayload(void *parameter) {
                   mqttDoc["WIFI_RSSI"] = loraDoc["WIFI_RSSI"];
                 }
 
-              } else {
+              } else if (type == "info") {
+                msgTopic = "farm/" + String(FARM_ID) + "/info";
+                mqttDoc.remove("rack_id");
+                mqttDoc["type"] = "info";
+
+                if (loraDoc.containsKey("MAC_ID")) {
+                    mqttDoc["MAC_ID"] = loraDoc["MAC_ID"];
+                }
+
+                if (loraDoc.containsKey("CHIP_No")) {
+                    mqttDoc["CHIP_No"] = loraDoc["CHIP_No"];
+                }
+
+                if (loraDoc.containsKey("version")) {
+                    mqttDoc["version"] = loraDoc["version"];
+                }
+
+              }
+              else {
                 Serial.println("Unknown packet type.");
                 validPayload = false;
               }

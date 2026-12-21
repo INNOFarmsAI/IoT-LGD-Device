@@ -21,7 +21,7 @@ unsigned long lastKeepaliveMillis = 0;
 unsigned long lastTick_1s_unique = 0; 
 unsigned long lastTick_1s_unique_irrigate = 0;
 
-String versionUrl ="https://device-ota-bucket.s3.ap-south-1.amazonaws.com/Climate_Control/IFFNC1200000001/meta.json";
+String versionUrl ="https://device-ota-bucket.s3.ap-south-1.amazonaws.com/Lora_Gateway/IFLGD1220000001/meta.json";
 const char* currentVersion = "1.0.0";
 int retryCount = 0;
 
@@ -37,7 +37,7 @@ void othertask(void *pvParameters) {
       client.loop();
 
       if (millis() - lastPublishedMillis >= 60000) {
-        publish_keepalive_RF_MOdule(water_liters);
+        publish_keepalive_RF_MOdule();
         // Serial.println("8");
         lastPublishedMillis = millis();
       }

@@ -182,7 +182,7 @@ bool publish(const char* topic, const String& payload) {
     return success;
 }
 
-bool publish_keepalive_RF_MOdule(float waterLevel) {
+bool publish_keepalive_RF_MOdule() {
     if (!client.connected()) {
         Serial.println("MQTT client not connected. keepalive skipped.");
         return false;

@@ -16,6 +16,6 @@ void reconnect(const char* MQTT_SUBTOPIC, const char* MQTT_USERNAME, const char*
 bool publish(const char* topic, const String& payload);
 void callback(char* topic, byte* payload, unsigned int length);
 bool publish_device_info();
-bool publish_keepalive_RF_MOdule(float waterLevel);
+bool publish_keepalive_RF_MOdule();
 bool publish(const char* topic, const String& payload);
 #endif // MQTT_CONTROL_H

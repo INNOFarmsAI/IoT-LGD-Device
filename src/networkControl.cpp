@@ -12,16 +12,16 @@ bool connect_to_wifi(const char* ssid, const char* password, bool recconnect = f
   Serial.println();
   Serial.println(" Connecting to WiFi...");
   Serial.print("SSID: ");
-  const char* ssid1 = strdup(prefs.getString("ssid","Airtel_INNOFARMS AI AGRITECH_4G").c_str());
-  const char* password1 = strdup(prefs.getString("pass",     "Innofarm1008").c_str());
+  const char* ssid1 = strdup(prefs.getString("ssid","pioneer_agritech").c_str());
+  const char* password1 = strdup(prefs.getString("pass","pioneer2026").c_str());
   Serial.println(ssid1);
   unsigned long timeout;
   
  
 
   WiFi.mode(WIFI_STA);           // Station mode
-  // WiFi.begin(ssid1, password1);
-  WiFi.begin("Airtel_INNOFARMS AI AGRITECH_4G", "Innofarm1008");
+  WiFi.begin(ssid1, password1);
+  // WiFi.begin("Airtel_INNOFARMS AI AGRITECH_4G", "Innofarm1008");
 
   unsigned long startAttemptTime = millis();
   if (recconnect){

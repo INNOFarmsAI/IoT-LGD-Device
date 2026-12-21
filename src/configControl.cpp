@@ -81,10 +81,11 @@ void printNVSStats() {
 // ---- Load all runtime config from NVS (NO JSON) ----
 void loadConfigFromNVS() {
   // WiFi / MQTT (with sane defaults)
-  String WIFI_SSID1           = prefs.getString("ssid","Airtel_INNOFARMS AI AGRITECH_4G");
+  String WIFI_SSID1           = prefs.getString("ssid","pioneer_agritech");
   Serial.println("SSID from NVS: " + WIFI_SSID1);
   WIFI_SSID = WIFI_SSID1.c_str();
-  WIFI_PASSWORD       = strdup(prefs.getString("pass","Innofarm1008").c_str());
+  WIFI_PASSWORD       = strdup(prefs.getString("pass","pioneer2026").c_str());
+  // prefs.putInt("Farmid", 122);
   FARM_ID = prefs.getInt("Farmid", 1193);
   
   MQTT_SUBTOPIC       = strdup(prefs.getString("subtop",   "Sub").c_str());
